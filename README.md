@@ -1,71 +1,80 @@
-# WiFi Ceiling Fan ESPHome Module ( Compatible with SkyFan DC )
+# WiFi ceiling fan ESPHome module
 
-<b>WARNING: This firmware or it's associated module is not endorsed or approved by Ventair. It’s use will void any warranties you may have with them.
-NOTE: To use the OEM Ventair app you must use the factory module. This is for Home Assistant integration only and is not intended to provide OEM functionality.</b>
+> [!WARNING]
+> Lagom Control is not affiliated with, endorsed by, or approved by Ventair or SkyFan, and this module is not intended to provide OEM functionality. Use of this module will void any warranties you may have with them.
+>
+> The official Ventair app needs the factory module. This module is for Home Assistant only.
 
-ESPHome firmware for the WiFi Ceiling Fan module developed to be compatible with the Ventair SkyFan DC ceiling fan range as a not like-for-like alternative to the official module (SKYAPPCM). This project replaces the cloud-dependent module with a local ESP based module via ESPHome, enabling full local integration with Home Assistant.
+ESPHome firmware for a WiFi module that plugs into compatible Ventair SkyFan DC ceiling fans in place of the factory module (SKYAPPCM). It swaps the cloud-dependent module for an ESP32 running ESPHome, so Home Assistant controls the fan and light over your local network.
 
-Fan Speed, Brightness & Color Temperature work with the native HA Light & Fan UI panels.
+Fan speed, brightness and colour temperature work with Home Assistant's standard fan and light controls.
 
-This module can be bought Plug & Play from here:
+Buy the module ready to plug in:
 https://lagomcontrol.com.au/product/wifi-ceiling-fan/
 
-## Overview
-
-This project provides a complete Wifi ESPHome based module intended to be compatible with the Ventair Skyfan DC ceiling fan range:
-  - 6-speed DC motor fan control
-  - Reversible fan direction
-  - Integrated LED light with adjustable brightness (5 steps)
-  - Adjustable color temperature (3 steps)
-  - Full bidirectional communication so remote works and feeds back to Home Assistant
-  - All controls are mapped to native HA UI elements
-  - Restore full Fan & Light state on power resume
-
-Functions such as timers or sleep mode are not implemented and assumed handled by Home Assistant.
-      
-## Hardware
-  - ESP32-C3-SuperMini (esp32-c3-devkitm-1)
-  - Custom Adaptor PCB
-                     
 ## Features
-- ### Fan Control
-  - Fan on/off control 
-  - Fan Speeds ( 6 Steps )
-  - Forward and reverse direction control
-- ### Light Control
-  - Light on/off control 
-  - Brightness ( 5 Steps ) 
-  - Color Temperature ( 3000K / 4000K / 5000K )
+- Fan: on and off, 6 speeds, forward and reverse
+- Light: on and off, brightness (5 steps), colour temperature (3000K, 4000K, 5000K)
+- Two-way sync: changes made with the fan's remote show up in Home Assistant
+- Power-on state for the fan and the light: restore, always on or always off
+- Estimated fan and light power use, based on the fan model you pick
+- Mode (normal, eco, sleep) and timer from the fan's controller, hidden by default
+- WiFi signal sensor
 
-## Technical Details
-I wanted all controls to map to HA native Fan & Light UI elements without relying on secondary dropdowns or external libraries. As a result, because of how the Datapoint's work on this MCU, we have to intercept all calls with lambda functions to map HA control values to the MCU values.
+## Compatible fans
+The 900, 1200, 1300, 1400 and 1500 mm DC models that use the SKYAPPCM or FLINKPIX module. The full model list is on the [product page](https://lagomcontrol.com.au/product/wifi-ceiling-fan/).
 
-- ### Color Temperature Mapping ( 19 )
+## Hardware
+- ESP32-C3 Super Mini (esp32-c3-devkitm-1)
+- Custom adaptor PCB with a USB-A plug that fits the fan's module socket
+- Tuya MCU on UART, TX GPIO20 and RX GPIO21 at 9600 baud
+- Status LED on GPIO8
+
+## Setup
+1. Unplug the factory module from the fan controller and plug in this one.
+2. Join the `Ceiling Fan ESP` WiFi hotspot from your phone. The setup page opens: pick your WiFi network and enter its password.
+3. Home Assistant discovers the module as `ceilingfan-xxxxxx`, where the end of the name comes from the module's MAC address. Click Configure.
+4. If your fan has a light, enable the Light entity in Home Assistant. It's hidden by default because some models have no light.
+5. Set Fan Model to your fan's size, so the power estimate uses the right figures.
+
+## Flashing
+Download the factory image from [Releases](../../releases) and flash it at offset `0x0` with [ESPHome Web](https://web.esphome.io) or esptool:
+
+```bash
+esptool --chip esp32c3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 ceilingfan_factory_22092026.bin
+```
+
+To build it yourself, add `ceiling_fan.yaml` to your ESPHome dashboard, uncomment the `!secret` lines for the API key and WiFi, and compile. The config validates on ESPHome 2026.11.1.
+
+## Technical details
+I wanted all controls to map to Home Assistant's native fan and light controls, without secondary dropdowns or external libraries. Because of how the datapoints work on this MCU, lambdas intercept every call and map Home Assistant's values to the MCU's values.
+
+- ### Colour temperature (datapoint 19)
   - 0 -> 5000K
   - 1 -> 4000K
   - 2 -> 3000K
-- ### Brightness Mapping ( 16 )
+- ### Brightness (datapoint 16)
   - 1 -> 20%
   - 2 -> 40%
   - 3 -> 60%
   - 4 -> 80%
   - 5 -> 100%
-- ### Fan Speed Mapping ( 3 )                                                                                                     
+- ### Fan speed (datapoint 3)
   - 1 -> 16.6%
-  - 6 -> 33.3% ( ECO )
+  - 6 -> 33.3% (eco)
   - 2 -> 50.0%
   - 3 -> 66.6%
   - 4 -> 83.3%
   - 5 -> 100%
-- ### Settings Restore on Power Resume
-  - ESPHome only saves the entity state every ~60s, if power goes off inside that it may not restore the state correctly
+- ### Restoring settings after a power cut
+  - ESPHome saves entity states about every 60 seconds, so a change made less than a minute before the power goes off may not restore.
 
-- ## Credits
+## Credits
 
-Datapoints, Module Pinouts & Inspiration originally from here.
+Datapoints, module pinouts and the original idea come from:
 - https://github.com/jeggleston1981/skyfandc
 
-Similar Projects
+Similar projects:
 - https://github.com/Jagomeister/ESPHome-SkyFan-DC
 - https://github.com/SirMrDexter/skyfandc
 - https://github.com/timothyarnold1982/VentairSkyfanDC
