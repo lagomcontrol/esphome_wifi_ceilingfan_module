@@ -61,11 +61,12 @@ I wanted all controls to map to Home Assistant's native fan and light controls, 
   - 5 -> 100%
 - ### Fan speed (datapoint 3)
   - 1 -> 16.6%
-  - 6 -> 33.3% (eco)
-  - 2 -> 50.0%
-  - 3 -> 66.6%
-  - 4 -> 83.3%
-  - 5 -> 100%
+  - 2 -> 33.3%
+  - 3 -> 50.0%
+  - 4 -> 66.6%
+  - 5 -> 83.3%
+  - 6 -> 100%
+  - Earlier firmware, and the projects it was based on, treated MCU value 6 as the 33% step. On these fans that runs the fan at full speed, so from v1.1.0 the speeds map straight through.
 - ### Restoring settings after a power cut
   - ESPHome saves entity states about every 60 seconds, so a change made less than a minute before the power goes off may not restore.
 
