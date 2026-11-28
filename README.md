@@ -41,7 +41,7 @@ The 900, 1200, 1300, 1400 and 1500 mm DC models that use the SKYAPPCM or FLINKPI
 Download the factory image from [Releases](../../releases) and flash it at offset `0x0` with [ESPHome Web](https://web.esphome.io) or esptool:
 
 ```bash
-esptool --chip esp32c3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 ceilingfan_factory_22092026.bin
+esptool --chip esp32c3 -p /dev/ttyACM0 -b 921600 write-flash 0x0 ceilingfan_wifi_factory_1.2.0.bin
 ```
 
 To build it yourself, add `ceiling_fan.yaml` to your ESPHome dashboard, uncomment the `!secret` lines for the API key and WiFi, and compile. The config validates on ESPHome 2026.11.1.
@@ -69,6 +69,10 @@ I wanted all controls to map to Home Assistant's native fan and light controls, 
   - Earlier firmware, and the projects it was based on, treated MCU value 6 as the 33% step. On these fans that runs the fan at full speed, so from v1.1.0 the speeds map straight through.
 - ### Restoring settings after a power cut
   - ESPHome saves entity states about every 60 seconds, so a change made less than a minute before the power goes off may not restore.
+
+## License
+
+Released under the GNU General Public License v3.0, see [LICENSE](LICENSE). The firmware builds on ESPHome, whose C++ runtime is also GPLv3.
 
 ## Credits
 
