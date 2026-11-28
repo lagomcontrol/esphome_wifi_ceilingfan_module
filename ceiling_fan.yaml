@@ -6,6 +6,9 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: true
+  project:
+    name: lagomcontrol.ceilingfan_wifi
+    version: "1.2.0"
   # Power Restore State Handling
   on_boot:
     - priority: 200  # Run after components initialized, before UART/Tuya connection
@@ -20,7 +23,7 @@ esphome:
                                        id(ceilingfan_light).current_values.is_on() ? 1 : 0;
             
             // Light brightness and color temp
-            id(boot_restore_data)[1] = (int)(id(ceilingfan_light).current_values.get_brightness() * 5);
+            id(boot_restore_data)[1] = std::max(1, std::min(5, (int) roundf(id(ceilingfan_light).current_values.get_brightness() * 5)));
             auto color_temp_mireds = id(ceilingfan_light).current_values.get_color_temperature();
             id(boot_restore_data)[2] = (color_temp_mireds > 291) ? 2 : (color_temp_mireds > 225) ? 1 : 0;
             
@@ -105,7 +108,9 @@ uart:
   baud_rate: 9600 
 
 status_led:
-  pin: GPIO8
+  pin:
+    number: GPIO8
+    ignore_strapping_warning: true  # onboard LED on the C3 Super Mini
 
 tuya:
   id: tuyamcu
@@ -193,9 +198,10 @@ light:
       - lambda: |-
           if (!id(ceilingfan_light).current_values.is_on()) return;
           
-          // Handle brightness
+          // Handle brightness: the MCU takes levels 1 to 5 (20% steps). Round to the
+          // nearest level and never send 0, which a low slider value used to produce.
           auto brightness = id(ceilingfan_light).current_values.get_brightness();
-          int discrete_level = (int)(brightness * 5);
+          int discrete_level = std::max(1, std::min(5, (int) roundf(brightness * 5)));
           id(tuyamcu).set_integer_datapoint_value(16, discrete_level);
           
           // Handle color temp
